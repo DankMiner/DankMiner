@@ -14,7 +14,7 @@ Mine CapStash, Xelis, Warthog or Quantus on a GPU. Run Monero (XMR) or Kvanta5 (
 | Linux x86-64 | [DankMiner-v1.5.6-Linux.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Linux.tar.gz) | glibc 2.29 or later. TLS uses the system OpenSSL library (3 or 1.1.1) and trusted CA certificates. |
 | HiveOS | [dankminer-1.5.6.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankminer-1.5.6.tar.gz) | Same Linux executable and requirements, plus Bash and Python 3 for the custom miner scripts. |
 
-**Upgrading from an earlier 1Miner v1.5.6 build?** Download the package again and compare it with [SHA256SUMS.txt](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/SHA256SUMS.txt). Keep your settings, extract to an empty directory and copy back only the settings you need. Reinstall cached HiveOS packages. GitHub's automatic source archives contain only these public docs and screenshots.
+**Hotfix · 2026-12-31 UTC** — The version and filenames are unchanged. Download v1.5.6 again and verify it against the new [SHA256SUMS.txt](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/SHA256SUMS.txt). Keep your settings, extract to an empty directory and copy back only the settings you need. On HiveOS, reinstall the custom miner from the same installation URL to replace the cached copy. GitHub's automatic source archives contain only these public docs and screenshots.
 
 Check the file you downloaded before extracting it. On Windows, compare the PowerShell output with the matching line in the checksum file.
 
@@ -46,6 +46,18 @@ Install the vendor driver for each GPU. Use your own payout address in place of 
 
 For a JSON configuration, edit `examples/quantus.example.config.txt` and run `./dankminer -c examples/quantus.example.config.txt`. Use `worker` for the rig label. Specifying a primary algorithm (`-a`), wallet (`-w`) or pool (`-p`) selects command-line mode and bypasses the JSON file. Use `--help` for all options.
 
+### Pool passwords
+
+All six algorithms accept `--password TEXT` for the primary Stratum pool. Keep `-p` for the pool URL. For example, to request LTC payouts from a pool that supports `c=LTC`, run this in PowerShell.
+
+```powershell
+.\dankminer.exe -a capstash -w YOUR_WALLET -p stratum+tcp://whirlpoolx2.na.mine.zpool.ca:4134 --worker rig1 --password "c=LTC"
+```
+
+Keep the password separate from the URL. The last applicable password option wins. Without one, the miner uses the configured pool password, then `x`. For example, `./dankminer -c examples/config.txt --password "c=LTC"` overrides `pool_configs[].password` while keeping the rest of your configuration. On Quantus, `--quantus-password` is an alias.
+
+The example above uses plain TCP. For sensitive values, use a protected configuration file and a pool that supports TLS. Command-line arguments can appear in process listings.
+
 ## Algorithms and pools
 
 These [1Miner](https://1miner.net/pools) PPLNS examples use SSL. Choose the payout address for the selected algorithm.
@@ -62,7 +74,7 @@ These [1Miner](https://1miner.net/pools) PPLNS examples use SSL. Choose the payo
 - **TLS** verifies the server certificate and hostname. Specify the full SSL URL for every primary, backup and companion pool. Defaults, bare addresses and separate developer endpoints can use TCP. CapStash solo RPC uses HTTP. If TLS already works, no extra setup is needed. Otherwise check the hostname, port, system clock and CA certificates.
 - **Fees** apply independently to each active algorithm. Over each 30-minute period, 2% corresponds to 36 seconds and 1% to 18 seconds. At startup CapStash and XMR also use 72 seconds, and Xelis and Warthog use 36 seconds. Quantus and KV5 have no startup charge. The first KV5 fee interval starts after five minutes. Pool fees are separate.
 - **Devices** can be selected with a single list, such as `--cuda=0,1` or `--ocl=0,1`. Use `--force-opencl` only for an algorithm that supports OpenCL. Warthog and Quantus exclude integrated graphics and CPU-class OpenCL devices.
-- **Quantus** checks candidate shares on the CPU. Fast CUDA arithmetic can miss some valid shares. Use `--quantus-exact` for exact arithmetic. `--quantus-password` applies only to Quantus.
+- **Quantus** checks candidate shares on the CPU. Fast CUDA arithmetic can miss some valid shares. Use `--quantus-exact` for exact arithmetic.
 - **Warthog** supports an offline device check with `./dankminer -a warthog --warthog-self-test`.
 
 ## Dual mining
@@ -96,7 +108,7 @@ https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankmin
 | Hash algorithm | `whirlpool` |
 | Wallet and worker template | `%WAL%` with your CapStash wallet. The launcher uses the HiveOS rig name as worker. |
 | Pool URL | `stratum+ssl://1miner.net:3690` |
-| Pass | `x` |
+| Pass | Your pool password, for example `c=LTC`, or `x` for the default. |
 | Extra config arguments | Leave blank for the example. Add device, tuning or CPU companion options here. |
 
 For Warthog choose `warthog`, set a Warthog wallet and use `stratum+ssl://1miner.net:4200`.
@@ -115,7 +127,9 @@ Check the algorithm, device count and increments in `accepted` and `rejected`. C
 
 ## Compatibility
 
-The HiveOS package passed 38 local integration tests. Warthog and CapStash both received accepted shares over SSL on an 11-GPU NVIDIA rig. Warthog reconnected twice during that trial. Sustained dual mining and mixed AMD/NVIDIA rigs still need validation.
+In automatic mode, CapStash can skip a GPU after a recoverable CUDA startup error and keep mining on healthy GPUs. If no CUDA device starts, it can use eligible OpenCL devices when enabled. Check the startup log for skipped GPUs. Explicit device selections must be available.
+
+The hotfix passed local HiveOS launcher tests. In an earlier v1.5.6 build, Warthog and CapStash both received accepted shares over SSL on an 11-GPU NVIDIA rig. Warthog reconnected twice during that trial. Sustained dual mining and mixed AMD/NVIDIA rigs still need validation.
 
 [Report an issue](https://github.com/DankMiner/DankMiner/issues) with the platform, driver, algorithm and sanitized log excerpt. Remove addresses, credentials and private rig details first. See `legal/NOTICES.txt` in each package for third-party license terms.
 

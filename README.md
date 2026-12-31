@@ -1,20 +1,20 @@
 # DankMiner v1.5.6
 
-**Public pre-release for Windows, Linux and HiveOS** · [Release notes](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.6) · [Monitoring API](API.md) · [HiveOS setup](#hiveos) · [Test results](#validation)
+**Windows, Linux and HiveOS** · [Release notes](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.6) · [Monitoring API](API.md) · [HiveOS setup](#hiveos) · [Compatibility](#compatibility)
 
 Mine CapStash, Xelis, Warthog or Quantus on a GPU. Run Monero (XMR) or Kvanta5 (KV5) on the CPU, independently or alongside any one of the four GPU algorithms. Warthog also uses CPU resources.
 
-This version adds KV5, supports TLS on all six Stratum clients, updates Warthog CPU scheduling and reports GPU and CPU work separately. **Coin mode has been removed.** Remove `-a coin`, `--coin-*` and `--wallet-interval` from old settings. [v1.5.5](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.5) remains the stable release for users who need Coin.
+**Coin mode has been removed.** Remove `-a coin`, `--coin-*` and `--wallet-interval` from old settings. [v1.5.5](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.5) remains available for Coin users.
 
 ## Downloads
 
 | Platform | Package | Requirements |
 | --- | --- | --- |
 | Windows x64 | [DankMiner-v1.5.6-Windows.zip](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Windows.zip) | Includes 14 editable batch launchers. Windows supplies TLS through Schannel. |
-| Linux x86-64 | [DankMiner-v1.5.6-Linux.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Linux.tar.gz) | glibc 2.29 or later. For TLS install system CA certificates and OpenSSL 3 or 1.1.1. |
+| Linux x86-64 | [DankMiner-v1.5.6-Linux.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Linux.tar.gz) | glibc 2.29 or later. TLS uses the system OpenSSL library (3 or 1.1.1) and trusted CA certificates. |
 | HiveOS | [dankminer-1.5.6.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankminer-1.5.6.tar.gz) | Same Linux executable and requirements, plus Bash and Python 3 for the custom miner scripts. |
 
-**Upgrading from an earlier 1Miner v1.5.6 build?** The version string stayed the same across updates. Download the package again and compare it with [SHA256SUMS.txt](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/SHA256SUMS.txt). Keep your settings, extract to an empty directory and copy back only the settings you need. Reinstall cached HiveOS packages. GitHub's automatic source archives contain only these public docs and screenshots.
+**Upgrading from an earlier 1Miner v1.5.6 build?** Download the package again and compare it with [SHA256SUMS.txt](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/SHA256SUMS.txt). Keep your settings, extract to an empty directory and copy back only the settings you need. Reinstall cached HiveOS packages. GitHub's automatic source archives contain only these public docs and screenshots.
 
 Check the file you downloaded before extracting it. On Windows, compare the PowerShell output with the matching line in the checksum file.
 
@@ -59,11 +59,11 @@ These [1Miner](https://1miner.net/pools) PPLNS examples use SSL. Choose the payo
 | Monero | `xmr` | x86-64 CPU, RandomX rx/0 | `stratum+ssl://1miner.net:3333` | 2% |
 | Kvanta5 | `kv5` | x86-64 CPU, RandomX v2 | `stratum+ssl://1miner.net:9838` | 1% |
 
-- **TLS** verifies the server certificate and hostname. Specify the full SSL URL for every primary, backup and companion pool. Defaults, bare addresses and separate developer endpoints can use TCP. CapStash solo RPC uses HTTP. If TLS login fails, check the hostname, port, clock and CA certificates.
+- **TLS** verifies the server certificate and hostname. Specify the full SSL URL for every primary, backup and companion pool. Defaults, bare addresses and separate developer endpoints can use TCP. CapStash solo RPC uses HTTP. If TLS already works, no extra setup is needed. Otherwise check the hostname, port, system clock and CA certificates.
 - **Fees** apply independently to each active algorithm. Over each 30-minute period, 2% corresponds to 36 seconds and 1% to 18 seconds. At startup CapStash and XMR also use 72 seconds, and Xelis and Warthog use 36 seconds. Quantus and KV5 have no startup charge. The first KV5 fee interval starts after five minutes. Pool fees are separate.
 - **Devices** can be selected with a single list, such as `--cuda=0,1` or `--ocl=0,1`. Use `--force-opencl` only for an algorithm that supports OpenCL. Warthog and Quantus exclude integrated graphics and CPU-class OpenCL devices.
 - **Quantus** checks candidate shares on the CPU. Fast CUDA arithmetic can miss some valid shares. Use `--quantus-exact` for exact arithmetic. `--quantus-password` applies only to Quantus.
-- **Warthog** can use AVX-512, VAES and VPCLMULQDQ on supported CPUs. Run `./dankminer -a warthog --warthog-self-test` to check the selected devices offline.
+- **Warthog** supports an offline device check with `./dankminer -a warthog --warthog-self-test`.
 
 ## Dual mining
 
@@ -99,7 +99,7 @@ https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankmin
 | Pass | `x` |
 | Extra config arguments | Leave blank for the example. Add device, tuning or CPU companion options here. |
 
-For Warthog choose `warthog`, set a Warthog wallet and use `stratum+ssl://1miner.net:4200`. The tested NVIDIA rig had two logical CPUs and used `--no-ocl --cpu-threads 1`. The launcher can increase CUDA batch size on eligible multi-GPU rigs.
+For Warthog choose `warthog`, set a Warthog wallet and use `stratum+ssl://1miner.net:4200`.
 
 Use the flight sheet fields for the primary algorithm, wallet and pool. Avoid repeating `-a`, `-w`, `-p` or `-c` in extra arguments. Keep the manifest and all four `h-*.sh` scripts beside the executable. The [1Miner mirror](https://1miner.net/downloads/dankminer-1.5.6.tar.gz) carries the same archive.
 
@@ -113,15 +113,9 @@ curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:4068/api/stats
 
 Check the algorithm, device count and increments in `accepted` and `rejected`. Confirm share credit with the pool. In v1.5.6 the KV5 companion can underestimate time between shares in `secondary.est_tbs`. Use observed changes in `secondary.accepted` over time.
 
-## Validation
+## Compatibility
 
-| Check | Result |
-| --- | --- |
-| Local integration | 38 HiveOS tests passed on Linux under WSL. All six clients completed local TLS reconnect checks. All eight GPU/CPU pairs completed TLS startup checks. |
-| Live HiveOS, 11 NVIDIA GPUs | The public 1Miner package passed the Warthog device self-test. Over 602 seconds on SSL the pool accepted one share and rejected none. The miner reconnected twice after 90 seconds without inbound pool data. |
-| CapStash restoration | All 11 GPUs recorded new shares over SSL. The final [API sample](API.md#live-capstash-sample) showed 1,893 accepted and zero rejected. |
-
-These are functional checks. Sustained dual mining and physical mixed AMD/NVIDIA rigs still need validation.
+The HiveOS package passed 38 local integration tests. Warthog and CapStash both received accepted shares over SSL on an 11-GPU NVIDIA rig. Warthog reconnected twice during that trial. Sustained dual mining and mixed AMD/NVIDIA rigs still need validation.
 
 [Report an issue](https://github.com/DankMiner/DankMiner/issues) with the platform, driver, algorithm and sanitized log excerpt. Remove addresses, credentials and private rig details first. See `legal/NOTICES.txt` in each package for third-party license terms.
 

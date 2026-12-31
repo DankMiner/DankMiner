@@ -2,7 +2,7 @@
 
 [Setup and downloads](README.md) · [HTTP fields](#http-example) · [HiveOS callback](#hiveos-custom-miner) · [Live sample](#live-capstash-sample)
 
-This reference covers the v1.5.6 pre-release and its packaged HiveOS custom miner. It expands the included guide with callback examples and notes about estimated rates, sensor readings and the KV5 time estimate.
+This reference covers DankMiner v1.5.6 and the packaged HiveOS custom miner.
 
 ## Quick check
 
@@ -57,7 +57,7 @@ This illustrative dual-mode response shows two GPU rows and a CPU companion. All
 | `accepted`, `rejected`, `share_unit` | Integer counts and a string. CapStash solo RPC reports `blocks`. Pool work reports `shares`. Do not infer payouts from these values. |
 | `new_share`, `new_reject` | Boolean hints relative to the previous HTTP serialization across all readers. Compute deltas from the cumulative counts for reliable per-reader events. |
 | `gpu_count`, `gpu_name`, `gpu_names` | Number of primary rows (0–32), summary name and per-row names. Standalone XMR and KV5 use one CPU compatibility row with bus number zero. Check `algo` before counting physical GPUs. |
-| `gpu_hashrates`, `gpu_rates_estimated` | H/s per primary row, and a boolean indicating estimated splits. Sampling times and moving averages can differ from the primary total. Active multi-GPU Warthog rows estimate each device’s share of the effective Janus rate from its batch size. |
+| `gpu_hashrates`, `gpu_rates_estimated` | H/s per primary row, and a boolean indicating estimated splits. Sampling times and moving averages can differ from the primary total. For multi-GPU Warthog, the per-device rates are estimates. |
 | `gpu_accepted`, `gpu_rejected` | Integers per row when attribution is available. Use primary counters as the authoritative totals. |
 | `gpu_bus_numbers` | Decimal PCI bus numbers in row order. Zero can mean unavailable. Bus alone cannot uniquely identify all domains. |
 | `gpu_temps`, `gpu_fans`, `gpu_powers` | Celsius, fan percent and watts in row order. Negative values mean unavailable. Only supported devices supply telemetry. |
@@ -78,7 +78,7 @@ When `secondary` is an object, use its own fields even when the primary rate is 
 | `accepted`, `rejected`, `reconnects` | Integer counts for the companion only. |
 | `difficulty`, `latency_ms`, `est_tbs` | Numeric job difficulty, round-trip time in milliseconds and estimated seconds per share. Zero may mean unavailable. |
 
-**KV5 limitation in v1.5.6.** The companion's `est_tbs` calculation omits the KV5 difficulty scale and can significantly underestimate the time between shares. Ignore it for KV5. For an observed average, divide the change in `secondary.uptime` by the change in `secondary.accepted` across a stable interval with at least one new acceptance. Discard intervals that span resets or pool changes.
+**KV5 limitation in v1.5.6.** The `secondary.est_tbs` value can underestimate the time between shares. Ignore it for KV5. For an observed average, divide the change in `secondary.uptime` by the change in `secondary.accepted` across a stable interval with at least one new acceptance. Discard intervals that span resets or pool changes.
 
 ## HiveOS custom miner
 
@@ -144,7 +144,7 @@ With either input the packaged `h-stats.sh` sets `$khs` to `50.0` and `$stats` t
 
 ## Live CapStash sample
 
-These selected HTTP fields came from an 11-GPU NVIDIA HiveOS rig running the [published v1.5.6 package](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.6) over SSL. This is a single observation after switching back from Warthog. It is not a performance guarantee.
+These selected HTTP fields came from an 11-GPU NVIDIA HiveOS rig running the [published v1.5.6 package](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.6) over SSL. This is a single observation after switching back from Warthog.
 
 ```json
 {

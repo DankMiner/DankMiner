@@ -1,337 +1,128 @@
-# DankMiner v1.5.5
+# DankMiner v1.5.6
 
-**GPU + CPU Miner for Quantus, CapStash, Xelis, Warthog, Monero and Coin**
+**Public pre-release for Windows, Linux and HiveOS** · [Release notes](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.6) · [Monitoring API](API.md) · [HiveOS setup](#hiveos) · [Test results](#validation)
 
-Mine with NVIDIA CUDA, compatible dedicated OpenCL GPUs and x86-64 CPUs. Run a GPU algorithm alongside Monero or Coin in one process, one console and one dashboard. Windows, Linux and HiveOS packages are available.
+Mine CapStash, Xelis, Warthog or Quantus on a GPU. Run Monero (XMR) or Kvanta5 (KV5) on the CPU, independently or alongside any one of the four GPU algorithms. Warthog also uses CPU resources.
 
-> **New in v1.5.5:** Quantus / QTC GPU mining with fast and exact arithmetic modes, a Warthog OpenCL backend and startup repair, corrected Xelis GPU selection, and cleaner production packages. **CRB / Cereblix is no longer supported.**
-
----
+This version adds KV5, supports TLS on all six Stratum clients, updates Warthog CPU scheduling and reports GPU and CPU work separately. **Coin mode has been removed.** Remove `-a coin`, `--coin-*` and `--wallet-interval` from old settings. [v1.5.5](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.5) remains the stable release for users who need Coin.
 
 ## Downloads
 
-| Platform | Download | Package |
-|---|---|---|
-| **Windows x64** | [DankMiner-v1.5.5-Windows.zip](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.5/DankMiner-v1.5.5-Windows.zip) | Miner, Coin runtime library and 14 `.bat` launchers |
-| **Linux x86-64** | [DankMiner-v1.5.5-Linux.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.5/DankMiner-v1.5.5-Linux.tar.gz) | Miner and Coin runtime library; use CLI or configuration files |
-| **HiveOS** | [dankminer-1.5.5.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.5/dankminer-1.5.5.tar.gz) | Linux miner with flight-sheet configuration, start, stop and statistics integration |
+| Platform | Package | Requirements |
+| --- | --- | --- |
+| Windows x64 | [DankMiner-v1.5.6-Windows.zip](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Windows.zip) | Includes 14 editable batch launchers. Windows supplies TLS through Schannel. |
+| Linux x86-64 | [DankMiner-v1.5.6-Linux.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/DankMiner-v1.5.6-Linux.tar.gz) | glibc 2.29 or later. For TLS install system CA certificates and OpenSSL 3 or 1.1.1. |
+| HiveOS | [dankminer-1.5.6.tar.gz](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankminer-1.5.6.tar.gz) | Same Linux executable and requirements, plus Bash and Python 3 for the custom miner scripts. |
 
-Extract into a **new, empty folder**, then transfer your wallet and pool settings. Linux and HiveOS downloads contain no `mine_*` launchers. All packages include example configurations and third-party notices; implementation source archives and private mining settings are excluded.
+**Upgrading from an earlier 1Miner v1.5.6 build?** The version string stayed the same across updates. Download the package again and compare it with [SHA256SUMS.txt](https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/SHA256SUMS.txt). Keep your settings, extract to an empty directory and copy back only the settings you need. Reinstall cached HiveOS packages. GitHub's automatic source archives contain only these public docs and screenshots.
 
-[Full release notes and validation](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.5)
+Check the file you downloaded before extracting it. On Windows, compare the PowerShell output with the matching line in the checksum file.
 
----
-
-## Web Dashboard
-
-Open `http://localhost:4068` while mining. The dashboard shows algorithm and device hashrates, accepted/rejected work, and available GPU temperature, fan and power readings. Dual mining displays the GPU primary and CPU companion separately. Coin reports **accepted blocks**, while pool algorithms report shares.
-
-![DankMiner dashboard example](https://raw.githubusercontent.com/DankMiner/DankMiner/main/docs/dashboard.png)
-
----
-
-## Quick Start
-
-On Windows, edit a `mine_*.bat` launcher or run the commands below from the extracted folder. On Linux, replace `dankminer.exe` with `./dankminer`. Substitute your own payout address for every `YOUR_...` placeholder.
-
-**Quantus / QTC — GPU, Poseidon2/Goldilocks, PPLNS:**
-
-```text
-dankminer.exe -a quantus -w YOUR_QUANTUS_ADDRESS -p stratum+tcp://1miner.net:19835 --worker rig1
+```powershell
+Get-FileHash .\DankMiner-v1.5.6-Windows.zip -Algorithm SHA256
 ```
 
-For Quantus SOLO, use port **19837**. The Windows `mine_quantus.bat` launcher ships with this SOLO endpoint; edit its pool setting if you want PPLNS. Use the TCP endpoints with DankMiner, not the pool's QUIC/UDP ports. [Quantus PPLNS connection page](https://1miner.net/pool/qtc-pplns1/connect) · [Quantus SOLO connection page](https://1miner.net/pool/qtc-solo1/connect)
+On Linux, put the checksum file beside your download and check the files present.
 
-Fast CUDA is the default. Add `--quantus-exact` for exact CUDA arithmetic; OpenCL uses exact arithmetic. Fast mode can miss rare valid shares, and every submitted GPU candidate is independently verified on the CPU. Set Quantus pool password/options with `--quantus-password TEXT`.
-
-**CapStash — GPU:**
-
-```text
-dankminer.exe -a capstash -w YOUR_CAP_ADDRESS -p stratum+tcp://1miner.net:3691 --worker rig1
+```bash
+sha256sum --check --ignore-missing SHA256SUMS.txt
 ```
 
-For CapStash SOLO through 1Miner, use `stratum+tcp://1miner.net:3791`.
+## Quick start
 
-**Xelis — NVIDIA CUDA GPU:**
+Install the vendor driver for each GPU. Use your own payout address in place of each `YOUR_...` placeholder. Run commands from the extracted directory.
 
-```text
-dankminer.exe -a xelis -w YOUR_XEL_ADDRESS -p stratum+tcp://1miner.net:4073
+**Windows** — Edit `WALLET`, `POOL` and `WORKER` in a `mine_*.bat` launcher, or run the executable from PowerShell. The launchers ship with TCP defaults. Enter the full SSL pool URL for TLS.
+
+```powershell
+.\dankminer.exe -a capstash -w YOUR_CAP_ADDRESS -p stratum+ssl://1miner.net:3690 --worker rig1
 ```
 
-**Warthog — GPU + CPU, JanusHash:**
+**Linux** — Run the miner directly. The same arguments work on Windows.
 
-```text
-dankminer.exe -a warthog -w YOUR_WART_ADDRESS -p stratum+tcp://1miner.net:4200 --worker rig1
+```bash
+./dankminer -a quantus -w YOUR_QUANTUS_ADDRESS -p stratum+ssl://1miner.net:19838 --worker rig1 --quantus-exact
 ```
 
-Warthog uses CUDA or OpenCL for GPU work and CPU workers for VerusHash. Automatic discovery checks OpenCL when CUDA is unavailable. AMD rigs need the appropriate OpenCL driver.
+For a JSON configuration, edit `examples/quantus.example.config.txt` and run `./dankminer -c examples/quantus.example.config.txt`. Use `worker` for the rig label. Specifying a primary algorithm (`-a`), wallet (`-w`) or pool (`-p`) selects command-line mode and bypasses the JSON file. Use `--help` for all options.
 
-**Monero / XMR — CPU, RandomX rx/0:**
+## Algorithms and pools
 
-```text
-dankminer.exe -a xmr -w YOUR_XMR_ADDRESS -p stratum+tcp://1miner.net:3332 --worker rig1
+These [1Miner](https://1miner.net/pools) PPLNS examples use SSL. Choose the payout address for the selected algorithm.
+
+| Algorithm | CLI name | Hardware | SSL pool | Developer fee |
+| --- | --- | --- | --- | ---: |
+| CapStash | `capstash` | CUDA or OpenCL GPU | `stratum+ssl://1miner.net:3690` | 2% |
+| Xelis | `xelis` | NVIDIA CUDA GPU | `stratum+ssl://1miner.net:4073` | 1% |
+| Warthog | `warthog` | Dedicated CUDA or OpenCL GPU plus CPU | `stratum+ssl://1miner.net:4200` | 1% |
+| Quantus | `quantus` | Dedicated CUDA or OpenCL GPU | `stratum+ssl://1miner.net:19838` | 1% |
+| Monero | `xmr` | x86-64 CPU, RandomX rx/0 | `stratum+ssl://1miner.net:3333` | 2% |
+| Kvanta5 | `kv5` | x86-64 CPU, RandomX v2 | `stratum+ssl://1miner.net:9838` | 1% |
+
+- **TLS** verifies the server certificate and hostname. Specify the full SSL URL for every primary, backup and companion pool. Defaults, bare addresses and separate developer endpoints can use TCP. CapStash solo RPC uses HTTP. If TLS login fails, check the hostname, port, clock and CA certificates.
+- **Fees** apply independently to each active algorithm. Over each 30-minute period, 2% corresponds to 36 seconds and 1% to 18 seconds. At startup CapStash and XMR also use 72 seconds, and Xelis and Warthog use 36 seconds. Quantus and KV5 have no startup charge. The first KV5 fee interval starts after five minutes. Pool fees are separate.
+- **Devices** can be selected with a single list, such as `--cuda=0,1` or `--ocl=0,1`. Use `--force-opencl` only for an algorithm that supports OpenCL. Warthog and Quantus exclude integrated graphics and CPU-class OpenCL devices.
+- **Quantus** checks candidate shares on the CPU. Fast CUDA arithmetic can miss some valid shares. Use `--quantus-exact` for exact arithmetic. `--quantus-password` applies only to Quantus.
+- **Warthog** can use AVX-512, VAES and VPCLMULQDQ on supported CPUs. Run `./dankminer -a warthog --warthog-self-test` to check the selected devices offline.
+
+## Dual mining
+
+Choose one CPU companion. For example, run CapStash with KV5 on Linux. Allow about 2.4 GB of available memory for full-memory KV5.
+
+```bash
+./dankminer -a capstash -w YOUR_CAP_ADDRESS -p stratum+ssl://1miner.net:3690 --worker rig1 \
+  --kv5-wallet YOUR_KV5_ADDRESS --kv5-pool stratum+ssl://1miner.net:9838 --kv5-threads 4
 ```
 
-Port `3332` is 1Miner's CPU endpoint; `3333` is its higher-difficulty endpoint. Compatible default-parameter RandomX rx/0 pools can also be used.
-
-**Coin — CPU, WorkRoot / RandomX v2, local node:**
+For Monero, replace the KV5 options with the following line. Windows also includes eight `mine_dual_*.bat` launchers.
 
 ```text
-dankminer.exe -a coin -w YOUR_COIN_PAYOUT_ADDRESS --coin-rpc http://127.0.0.1:10005 --cpu-threads 8
+--xmr-wallet YOUR_XMR_ADDRESS --xmr-pool stratum+ssl://1miner.net:3333 --xmr-threads 4
 ```
 
-Coin needs a synced **Patoshi 1.0.5** node with RPC enabled. Match `--coin-rpc` to your node's configured address and port. Cookie discovery is automatic; use `--coin-rpc-cookie PATH` to select a cookie explicitly. The miner does not need private keys or a wallet unlock.
-
-Coin defaults to eight workers and supports **1–15 CPU workers**. Keep `coin_randomx.dll` beside `dankminer.exe` on Windows, or `libcoin_randomx.so` beside `dankminer` on Linux. Coin has **0% developer fee**.
-
-### Configuration files
-
-Edit a JSON sample under `examples/`, then run:
-
-```text
-dankminer.exe -c examples/quantus.example.config.txt
-```
-
-Explicit CLI options override configuration values. CPU companion options can be added to a GPU-primary configuration command.
-
----
-
-## Dual Mining
-
-Add **one** CPU companion to a GPU primary: `--xmr-wallet` for Monero or `--coin-wallet` for Coin. GPU primaries are CapStash, Xelis, Warthog and Quantus.
-
-**CapStash GPU + Coin CPU:**
-
-```text
-dankminer.exe -a capstash -w YOUR_CAP_ADDRESS -p stratum+tcp://1miner.net:3691 --coin-wallet YOUR_COIN_PAYOUT_ADDRESS --coin-rpc http://127.0.0.1:10005 --coin-threads 8
-```
-
-**Quantus GPU + Monero CPU:**
-
-```text
-dankminer.exe -a quantus -w YOUR_QUANTUS_ADDRESS -p stratum+tcp://1miner.net:19835 --xmr-wallet YOUR_XMR_ADDRESS --xmr-pool stratum+tcp://1miner.net:3332 --xmr-threads 8
-```
-
-Windows includes eight dual launchers named `mine_dual_<CPU>_<GPU>.bat`. Edit the wallet, pool/RPC and thread settings at the top of the chosen file. Linux uses the same options with `./dankminer`; HiveOS uses its extra configuration arguments field.
-
-Each algorithm retains its own developer fee. The dashboard shows both algorithms separately, and CPU console messages use `[XMR]` or `[COIN]`.
-
-**Thread tuning:** compare measured total hashrate with different worker counts on your CPU. Cache, memory, SMT and the other workload affect the result. Warthog already consumes CPU resources; tune its `--cpu-threads` together with the companion's thread count.
-
-### Coin Wallet Rotation
-
-Create a private file with one Coin payout address per line. Blank lines and `#` comments are ignored; exact duplicates are removed. The list repeats in order, with **30 seconds per wallet** by default.
-
-Standalone Coin:
-
-```text
-dankminer.exe -a coin -wl coin-wallets.txt --coin-rpc http://127.0.0.1:10005 --wallet-interval 30 --cpu-threads 8
-```
-
-Coin alongside CapStash:
-
-```text
-dankminer.exe -a capstash -w YOUR_CAP_ADDRESS -p stratum+tcp://1miner.net:3691 --coin-wallet-list coin-wallets.txt --coin-rpc http://127.0.0.1:10005 --coin-threads 8 --wallet-interval 30
-```
-
-Wallet rotation assigns mining time to each payout address. It does not guarantee a block or payout to every address.
-
----
-
-## Common Options
-
-Run `dankminer.exe --help` or `./dankminer --help` for the full CLI.
-
-```text
-  -a ALGO                  capstash, xelis, warthog, quantus, xmr or coin
-  -w WALLET                Primary payout address
-  -p URL                   Primary pool/RPC URL
-  -W NAME / --worker NAME  Worker label where supported
-  -c FILE                  JSON configuration file
-  --cuda=0,1               Select CUDA device indices
-  --ocl=0,1                Select OpenCL device indices
-  --no-cuda                Disable CUDA
-  --no-ocl                 Disable OpenCL
-  --force-opencl           Select OpenCL where the algorithm supports it
-  --cpu-threads N          Standalone XMR/Coin or Warthog CPU worker count
-  --quantus-exact          Exact Quantus CUDA arithmetic
-  --quantus-password TEXT  Quantus pool password/options
-  -wl FILE                 Standalone Coin payout-wallet list
-  --wallet-interval SEC    Coin payout rotation interval
-```
-
-**CPU companion options:**
-
-```text
-  --xmr-wallet ADDR         Enable the XMR CPU companion
-  --xmr-pool URL            XMR pool URL
-  --xmr-worker NAME         XMR worker name
-  --xmr-threads N           XMR CPU worker count
-
-  --coin-wallet ADDR        Enable the Coin CPU companion with one payout
-  --coin-wallet-list FILE   Enable the Coin companion with a payout list
-  --coin-threads N          Coin CPU worker count, 1–15
-  --coin-rpc URL            Coin node RPC URL
-  --coin-rpc-cookie PATH    Coin RPC authentication cookie
-```
-
-Xelis requires CUDA; OpenCL-only or disabled-CUDA settings are rejected. Quantus and Warthog exclude CPU-class OpenCL devices and integrated GPUs such as `gfx1036`.
-
-Optional XMR light mode uses the environment setting `DANKMINER_XMR_LIGHT=1`. It uses a 256 MiB cache plus worker/runtime overhead and trades speed for lower memory use.
-
----
-
-## Hardware and Requirements
-
-| Algorithm | Mining hardware |
-|---|---|
-| CapStash | NVIDIA CUDA or compatible OpenCL GPU for Stratum mining |
-| Xelis | NVIDIA CUDA GPU |
-| Warthog | Dedicated CUDA/OpenCL GPU plus CPU |
-| Quantus | Dedicated CUDA/OpenCL GPU |
-| Monero | x86-64 CPU, RandomX rx/0 |
-| Coin | x86-64 CPU, WorkRoot / RandomX v2; synced local node |
-
-GPU mining requires a vendor driver compatible with the GPU and the selected backend. The CUDA build includes native `sm_120` kernels for RTX 50 hardware; use a driver that supports your actual GPU. Hardware coverage is not a blanket guarantee for every NVIDIA, AMD or Intel model.
-
-Windows Coin modes require the **Microsoft Visual C++ v14 x64 runtime**. The tested Linux baseline is **Ubuntu 20.04 / glibc 2.31**; Coin also requires system libstdc++ with `GLIBCXX_3.4.21` or newer and libgcc. HiveOS integration scripts require Bash and Python 3; the native miner itself does not require Python.
-
-Physical GPU validation used an **RTX 4070 SUPER**, with CUDA and OpenCL tests. Multi-device code paths and AMD inventories were also exercised with simulations. Physical RX 5500 XT, multiple dedicated GPUs, dual-Xeon machines and a physical HiveOS installation remain unverified.
-
----
-
-## 1Miner Pool Connections
-
-The following TCP ports were checked against [1Miner's public pool configuration](https://1miner.net/api/pools) on **2026-10-04**. Use each pool's connection page for current settings.
-
-| Coin | PPLNS TCP port | SOLO TCP port | Connection guide |
-|---|---:|---:|---|
-| CapStash GPU | `3691` | `3791` | [PPLNS](https://1miner.net/pool/caps1/connect) / [SOLO](https://1miner.net/pool/caps2/connect) |
-| Xelis | `4073` | `4074` | [PPLNS](https://1miner.net/pool/xel1/connect) / [SOLO](https://1miner.net/pool/xel2/connect) |
-| Warthog | `4200` | `4201` | [PPLNS](https://1miner.net/pool/wart1/connect) / [SOLO](https://1miner.net/pool/wart2/connect) |
-| Monero | `3332` CPU / `3333` higher difficulty | — | [PPLNS](https://1miner.net/pool/xmr1/connect) |
-| Quantus | `19835` | `19837` | [PPLNS](https://1miner.net/pool/qtc-pplns1/connect) / [SOLO](https://1miner.net/pool/qtc-solo1/connect) |
-
-Use the URL format `stratum+tcp://HOST:PORT`. Quantus ports `19834` and `19836` are QUIC/UDP endpoints; use the TCP ports above with DankMiner. Coin mining in this release uses your node's RPC endpoint.
-
-The [1Miner connection interface](https://1miner.net/pool/qtc-solo1/connect) offers these region hostnames; check the selected pool and region before connecting:
-
-| Region | Hostname |
-|---|---|
-| North America | `1miner.net` |
-| Europe | `eu1.1miner.net` |
-| Singapore | `sgp.1miner.net` |
-
----
+If Warthog is the primary, set `--cpu-threads` for Warthog separately from `--xmr-threads` or `--kv5-threads`. Check both rates as you adjust CPU allocation. Keep each algorithm's rates and share counts separate.
 
 ## HiveOS
 
-Install DankMiner as a **custom miner** using the HiveOS tarball. Example flight sheet for Quantus PPLNS:
-
-| Field | Value |
-|---|---|
-| **Miner name** | `dankminer` |
-| **Installation URL** | `https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.5/dankminer-1.5.5.tar.gz` |
-| **Hash algorithm** | `quantus` |
-| **Wallet and worker template** | `%WAL%` or `%WAL%.%WORKER_NAME%` |
-| **Pool URL** | `stratum+tcp://1miner.net:19835` |
-| **Pass** | `x` |
-| **Extra config arguments** | Optional device, arithmetic or CPU companion settings |
-
-The miner name must match **`dankminer`**. The archive contains `h-manifest.conf`, `h-config.sh`, `h-run.sh`, `h-stats.sh` and `h-stop.sh`; keep them beside the executable. No `mine_*.sh` files are needed.
-
-For Monero alongside the selected GPU algorithm, add:
+Use the **Custom** miner option. The following flight sheet runs CapStash with SSL. Copy the installation URL into the custom miner configuration.
 
 ```text
---xmr-wallet YOUR_XMR_ADDRESS --xmr-pool stratum+tcp://1miner.net:3332 --xmr-threads 4
+https://github.com/DankMiner/DankMiner/releases/download/DankMinerV1.5.6/dankminer-1.5.6.tar.gz
 ```
 
-For Coin instead, add:
+| Field | CapStash example |
+| --- | --- |
+| Miner name | `dankminer` |
+| Hash algorithm | `whirlpool` |
+| Wallet and worker template | `%WAL%` with your CapStash wallet. The launcher uses the HiveOS rig name as worker. |
+| Pool URL | `stratum+ssl://1miner.net:3690` |
+| Pass | `x` |
+| Extra config arguments | Leave blank for the example. Add device, tuning or CPU companion options here. |
 
-```text
---coin-wallet YOUR_COIN_PAYOUT_ADDRESS --coin-rpc http://127.0.0.1:10005 --coin-threads 4
+For Warthog choose `warthog`, set a Warthog wallet and use `stratum+ssl://1miner.net:4200`. The tested NVIDIA rig had two logical CPUs and used `--no-ocl --cpu-threads 1`. The launcher can increase CUDA batch size on eligible multi-GPU rigs.
+
+Use the flight sheet fields for the primary algorithm, wallet and pool. Avoid repeating `-a`, `-w`, `-p` or `-c` in extra arguments. Keep the manifest and all four `h-*.sh` scripts beside the executable. The [1Miner mirror](https://1miner.net/downloads/dankminer-1.5.6.tar.gz) carries the same archive.
+
+## Monitoring
+
+Open `http://127.0.0.1:4068/` on the worker. The local, read-only [monitoring API](API.md) documents every response field, units, dual mining, stale statistics and the [HiveOS callback](API.md#hiveos-custom-miner).
+
+```bash
+curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:4068/api/stats
 ```
 
-The Coin example assumes a synced node on that rig with discoverable RPC authentication. Adjust the endpoint and cookie path for your setup. Use one CPU companion at a time.
+Check the algorithm, device count and increments in `accepted` and `rejected`. Confirm share credit with the pool. In v1.5.6 the KV5 companion can underestimate time between shares in `secondary.est_tbs`. Use observed changes in `secondary.accepted` over time.
 
-When upgrading, update the installation URL and confirm the startup banner reports **v1.5.5**. Replace old CRB settings with a supported algorithm. Back up local settings before reinstalling a custom miner.
+## Validation
 
----
+| Check | Result |
+| --- | --- |
+| Local integration | 38 HiveOS tests passed on Linux under WSL. All six clients completed local TLS reconnect checks. All eight GPU/CPU pairs completed TLS startup checks. |
+| Live HiveOS, 11 NVIDIA GPUs | The public 1Miner package passed the Warthog device self-test. Over 602 seconds on SSL the pool accepted one share and rejected none. The miner reconnected twice after 90 seconds without inbound pool data. |
+| CapStash restoration | All 11 GPUs recorded new shares over SSL. The final [API sample](API.md#live-capstash-sample) showed 1,893 accepted and zero rejected. |
 
-## Developer Fees
+These are functional checks. Sustained dual mining and physical mixed AMD/NVIDIA rigs still need validation.
 
-| Algorithm | Fee |
-|---|---:|
-| CapStash | 2% |
-| Xelis | 1% |
-| Warthog | 1% |
-| Monero / XMR | 2% |
-| Coin | 0% |
-| Quantus | 1% |
-
-Each algorithm keeps its own fee schedule when dual mining. Pool fees are separate. Quantus uses one fee timer for the GPU rig, with no additional startup fee.
-
----
-
-## Troubleshooting
-
-**Warthog stops with CUDA error 801 on an AMD rig:** make sure you are running v1.5.5. This release can use OpenCL when CUDA is unavailable. Install the appropriate AMD OpenCL driver and run an offline check:
-
-```text
-dankminer.exe -a warthog --warthog-self-test --force-opencl
-```
-
-**Xelis rejects OpenCL or finds no CUDA devices:** Xelis is NVIDIA CUDA-only. Use a compatible NVIDIA GPU and driver, and remove OpenCL-only settings.
-
-**Quantus or Warthog skips `gfx1036` or a CPU OpenCL device:** integrated graphics and CPU-class OpenCL devices are intentionally excluded. Use a dedicated GPU.
-
-**No kernel image / unsupported GPU or driver:** check the selected GPU and update to a vendor driver compatible with that hardware. A single driver version does not establish compatibility across all GPU generations.
-
-**Missing Coin DLL or shared library:** extract the complete package and keep its runtime library beside the miner. On Windows, install the Visual C++ v14 x64 runtime. On Linux, check the libstdc++ and libgcc requirements above.
-
-**GLIBC version error:** both Linux and HiveOS packages use the same native executable and compatibility baseline. Use a compatible OS/runtime; switching between the two archives does not change that requirement.
-
-**Coin cannot connect or reports an unsupported node:** start and sync Patoshi 1.0.5 with RPC enabled. Verify the RPC port and authentication cookie. An RPC connection error is separate from Coin's GPU-independent CPU hashing.
-
-**Coin hashes but has no accepted work:** Coin's counter measures found blocks. A short run may produce none; hashing activity and a complete wallet rotation do not guarantee a block.
-
-**Low CPU hashrate:** compare a few thread counts while watching total dual-mining performance. Coin requests large pages and physical-core placement by default, with ordinary-page fallback. More workers do not always produce more hashes.
-
-**GPU resets or becomes unavailable:** check the driver, temperatures, clocks, power and hardware connections. Resolve the underlying issue before restarting. No watchdog-changing batch file is included in this release.
-
----
-
-## What Changed in v1.5.5
-
-- Added native Quantus GPU mining, fast/exact CUDA modes, CPU verification and a 1% developer fee.
-- Added Warthog OpenCL mining and recovery from unavailable CUDA initialization, plus processor-group-aware CPU placement.
-- Corrected Xelis CUDA device selection and early validation of incompatible backend options.
-- Excluded CPU-class OpenCL devices and integrated graphics from Quantus and Warthog GPU selection.
-- Retained Monero and Coin CPU mining, Coin payout rotation, and eight GPU/CPU combinations.
-- Removed CRB / Cereblix mining modes, flags, launchers and NeuroMorph dependency.
-- Cleaned public packages: 14 Windows launchers, direct Linux CLI/configuration, and HiveOS integration scripts. Source archives and private settings remain outside the downloads.
-
-See the [v1.5.5 release notes](https://github.com/DankMiner/DankMiner/releases/tag/DankMinerV1.5.5) for the recorded Quantus performance comparison, live dual-mining results and hardware coverage limits.
-
----
-
-## SHA-256 Checksums
-
-| File | SHA-256 |
-|---|---|
-| `DankMiner-v1.5.5-Windows.zip` | `82a7baa2c15932959e3688fcc05f8c7967e240d525882276ca60552fefc5aca2` |
-| `DankMiner-v1.5.5-Linux.tar.gz` | `b8ab54d0735a4a357924dc89eda027c588ab2cf1b16556bd72d462b6160ddbe9` |
-| `dankminer-1.5.5.tar.gz` | `6b2f6257ea6b4d377825097d6498c3f87c7769070558c5c15e65b7acc799c415` |
-
----
-
-## Links
-
-- **Pools:** [1miner.net](https://1miner.net/pools)
-- **Software:** [1Miner software downloads](https://1miner.net/software)
-- **Releases and issues:** [DankMiner on GitHub](https://github.com/DankMiner/DankMiner)
-- **Quantus:** [Quantus Network](https://github.com/Quantus-Network)
-- **CapStash Core:** [CapStash Core on GitHub](https://github.com/CapStash/CapStash-Core)
-- **Community:** [1Miner Telegram](https://t.me/OneMinerNet)
+[Report an issue](https://github.com/DankMiner/DankMiner/issues) with the platform, driver, algorithm and sanitized log excerpt. Remove addresses, credentials and private rig details first. See `legal/NOTICES.txt` in each package for third-party license terms.
 
 © 2026 DankMiner / 1Miner.net
